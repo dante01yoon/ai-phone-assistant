@@ -4,6 +4,67 @@ An open-source, self-hosted, bilingual AI phone assistant you control. It screen
 
 > **Status:** Developer preview (Phase 1, Milestone 1). Supports **one** deployment stack: **single Ubuntu 24.04 LTS host (systemd + Asterisk 20) + Twilio US Elastic SIP Trunking + Google Cloud Vertex AI (Gemini Live)**. Korean is supported as a conversation/prompt language; a Korean SIP trunk is not bundled. **Outbound recording is off/unsupported in this preview.**
 
+<p align="center"><img src="docs/assets/architecture.svg" alt="Architecture: callers and your forwarded cell reach a SIP trunk, Asterisk streams audio to phone-agent, which talks to a realtime voice model and can ring you and bridge the call at any time" width="100%"></p>
+
+## See It Work
+
+| Live call: watch, whisper, take over | Call history with summaries |
+|---|---|
+| <img src="docs/assets/screenshots/05-live-call.png" alt="Live view of a hold-for-me call: IVR menu, key press, silent hold, human answers, AI handoff line, with private-instruction box and Take over / Hang up buttons"> | <img src="docs/assets/screenshots/02-calls.png" alt="Call list with live-call banner, AI summaries, spam dimmed, VIP and a Korean-language call"> |
+| **Dial: hold-for-me or task calls** | **Call detail: summary, action items, transcript** |
+| <img src="docs/assets/screenshots/04-dial.png" alt="Dial form with hold-for-me mode, recipient, task and language"> | <img src="docs/assets/screenshots/03-call-detail.png" alt="Call detail page"> |
+
+Screenshots are the real UI running on fictional demo data. Try it yourself, with no phone line or cloud account:
+
+```bash
+pip install -e . && PYTHONPATH=src python scripts/demo_ui.py   # open http://127.0.0.1:8790
+```
+
+### Hold for me
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor You
+    participant A as phone-agent
+    participant P as Asterisk
+    participant B as Business IVR
+    You->>A: Dial (hold_for_me, "billing")
+    A->>P: originate call
+    P->>B: call
+    B-->>A: "For billing, press 2"
+    A->>P: AMI PlayDTMF 2
+    Note over A,B: on hold — AI stays silent, listens
+    B-->>A: "Hi, this is Maria"
+    A->>B: one handoff line (discloses AI)
+    A->>P: ring you
+    P->>You: ring
+    You-->>P: answer → bridged to Maria
+```
+
+### VIP and code words
+
+```mermaid
+flowchart LR
+    C[Incoming call] --> D{Caller ID is VIP?}
+    D -- yes --> R[Ring you now]
+    D -- no --> AI[AI answers and discloses]
+    AI --> W{Caller says your<br/>pre-agreed code word?}
+    W -- yes --> R
+    W -- no --> M[Take a message / screen spam]
+    R --> T{You answer?}
+    T -- yes --> BR[Bridge call]
+    T -- no --> M
+```
+
+VIP and code-word matching runs in Python, outside the model, and the code word is redacted from stored transcripts.
+
+## Docs
+
+- [Hosting guide](docs/HOSTING.md): server, ports, Twilio, forwarding, private UI access
+- [Other providers and clouds](docs/PROVIDERS.md): Telnyx/SignalWire, OpenAI Realtime, AWS/Azure/Hetzner
+- [Configuration reference](docs/CONFIG.md) · [Linux install](deploy/systemd/README.md) · [E2E scenarios](docs/E2E_SCENARIOS.md)
+
 ## What It Does
 
 - **Inbound screening:** Answers forwarded calls, discloses it is an AI assistant, takes structured messages, checks calendar availability (optional ICS), and transfers VIP / code-word / urgent callers to your phone (VIP and code-word triggers are enforced in code outside the model, with code-word redaction).

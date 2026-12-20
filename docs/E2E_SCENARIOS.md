@@ -5,8 +5,7 @@ channels on a Linux host with Asterisk 20 installed. Unit tests in `tests/` cove
 deterministically with a fake AMI server and fake realtime provider; the table below is the
 release-gate e2e checklist for a host running Asterisk 20.
 
-> **Status:** Unverified in this local macOS dev environment (no Asterisk 20 daemon running here).
-> Run on the target Linux host after `phone-asterisk-config`.
+> **Status:** Automated by `bash scripts/e2e_asterisk.sh`. All 12 scenarios passed on Ubuntu 24.04 LTS with Asterisk 20.6.0 (run twice in a row, 2026-12-19).
 
 | # | Scenario | Asterisk Local-Channel Setup / Command | Required Assertion |
 |---|---|---|---|
