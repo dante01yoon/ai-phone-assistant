@@ -1,0 +1,19 @@
+[Unit]
+Description=AI Phone Assistant — Voicemail STT & Retention Worker
+After=network-online.target asterisk.service
+
+[Service]
+Type=simple
+User=phoneassistant
+Group=phoneassistant
+SupplementaryGroups=asterisk
+WorkingDirectory=/var/lib/phone-assistant
+EnvironmentFile=/etc/phone-assistant/.env
+ExecStart=/opt/ai-phone-assistant/.venv/bin/phone-worker
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

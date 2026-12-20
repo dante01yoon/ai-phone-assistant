@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-phone-assistant"
+version = "0.1.0"
+license = "AGPL-3.0-only"
+description = "Self-hosted open-source AI phone assistant built on Asterisk, Twilio, and Gemini Live"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "PyYAML>=6.0,<7",
+    "google-genai>=1.0",
+]
+
+[project.optional-dependencies]
+postgres = [
+    "psycopg[binary]>=3.2,<4",
+]
+stt-whisper = [
+    "faster-whisper>=1.0",
+    "numpy>=1.26",
+]
+stt-cohere = [
+    "transformers>=4.48",
+    "torch>=2.2",
+    "numpy>=1.26",
+]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.8",
+]
+
+[project.scripts]
+phone-agent = "phone_assistant.agent:cli_main"
+phone-ui = "phone_assistant.ui:cli_main"
+phone-worker = "phone_assistant.worker:cli_main"
+phone-asterisk-config = "phone_assistant.asterisk_config:cli_main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+phone_assistant = ["prompt_templates/*.txt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]

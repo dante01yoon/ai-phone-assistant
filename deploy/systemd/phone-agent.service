@@ -1,0 +1,20 @@
+[Unit]
+Description=AI Phone Assistant — Realtime Voice Agent
+After=network-online.target asterisk.service
+Wants=asterisk.service
+
+[Service]
+Type=simple
+User=phoneassistant
+Group=phoneassistant
+SupplementaryGroups=asterisk
+WorkingDirectory=/var/lib/phone-assistant
+EnvironmentFile=/etc/phone-assistant/.env
+ExecStart=/opt/ai-phone-assistant/.venv/bin/phone-agent
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,125 @@
+# AI Phone Assistant configuration (single Linux host: Asterisk 20 + Twilio + Gemini Live)
+# Copy to config.yaml and fill in your values.
+# Secrets (API keys, passwords, tokens) belong in .env (chmod 640 root:phoneassistant), NOT here.
+
+owner:
+  name: "Alex Rivera"
+  # Optional name in secondary language (e.g. Korean)
+  native_name: ""
+  # Pronouns used in prompts: "they" | "he" | "she"
+  pronouns: "they"
+  # Primary and optional secondary language codes ("en", "ko")
+  primary_language: "en"
+  secondary_language: ""
+  # IANA timezone for calendar checks and UI timestamps
+  timezone: "America/New_York"
+  work_hours_start: "09:00"
+  work_hours_end: "18:00"
+
+telephony:
+  # Your Twilio US DID in E.164 format (used for inbound loop guard and outbound Caller ID)
+  us_did: "+15550100000"
+  # Optional Korean DID / 070 number (note: only US Twilio SIP trunk is configured out of the box)
+  kr_did: ""
+  user_agent: "ai-phone-assistant"
+  # Default ring target when transferring to owner (if AstDB owner/dial is unset)
+  default_owner_dial: "PJSIP/softphone"
+  # Softphone SIP extension (e.g. Linphone / Zoiper over VPN/LAN)
+  softphone:
+    endpoint: "softphone"
+    username: "softphone"
+    bind: "127.0.0.1:5060"
+    public_domain: "pbx.example.com:5060"
+  # Twilio Elastic SIP Trunking configuration
+  twilio:
+    bind: "0.0.0.0:5062"
+    # Static public IP of this Linux host (for SIP/SDP NAT traversal)
+    external_ip: "203.0.113.10"
+    local_nets:
+      - "10.0.0.0/8"
+      - "172.16.0.0/12"
+      - "192.168.0.0/16"
+    # Your Twilio Elastic SIP Trunk termination domain
+    termination_domain: "your-trunk.pstn.twilio.com"
+    # Twilio North America signaling IP ranges
+    signaling_ips:
+      - "54.172.60.0/30"
+      - "54.244.51.0/30"
+      - "168.86.128.0/18"
+
+asterisk:
+  # AudioSocket and AMI MUST stay on loopback (127.0.0.1) on the single-host Linux topology
+  agent_host: "127.0.0.1"
+  agent_port: 9092
+  ami_host: "127.0.0.1"
+  ami_port: 5038
+  ami_user: "phoneagent"
+
+agent:
+  # Loopback-only bind host (enforced in code)
+  bind_host: "127.0.0.1"
+  audiosocket_port: 9092
+  control_port: 9093
+  control_url: "http://127.0.0.1:9093"
+  # Outbound safety limits (daily cap is clamped in code to 1..50; cannot be disabled)
+  max_active_outbound: 1
+  daily_outbound_cap: 20
+  dial_timeout_s: 75
+  max_inbound_s: 360
+  max_outbound_s: 7200
+  ring_timeout_s: 40
+  # Separate budgets: planned GoAway rotations vs transient connection errors
+  max_session_rotations: 30
+  max_session_error_retries: 3
+  retry_backoff_base_s: 1.0
+  retry_backoff_max_s: 15.0
+  debug_dump_audio: false
+
+llm:
+  gcp_project: "your-gcp-project-id"
+  live_model: "gemini-3.8-live"
+  live_location: "us-central1"
+  voice_name: "Aoede"
+  learn_model: "gemini-3.7-flash"
+  learn_location: "global"
+
+stt:
+  # Voicemail STT model: "whisper-base", "whisper-small", or "cohere-transcribe-2.0-nano"
+  model: "whisper-base"
+  min_seconds: 1.5
+
+records:
+  # "sqlite" (default, zero-config local file) or "postgres" (uses DATABASE_URL env)
+  backend: "sqlite"
+  sqlite_path: "/var/lib/phone-assistant/calls.db"
+
+learner:
+  # OFF by default for privacy and prompt-injection safety.
+  # Even when enabled, durable behavioral rules (style/lessons) require owner approval.
+  enabled: false
+  settle_seconds: 600
+  sweep_interval_seconds: 300
+
+ui:
+  bind_host: "127.0.0.1"
+  port: 8790
+  # Public HTTPS URL (reverse-proxied via Caddy/nginx/Tailscale) used in Telegram links
+  public_url: "https://phone.example.com"
+
+notifications:
+  # Telegram is optional; active only when TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID are set
+  telegram_edit_interval_s: 2.5
+  # Split notifications from commands: disable commands if you only want read-only alerts
+  telegram_commands_enabled: true
+
+storage:
+  # Recording is OFF by default at EVERY entry point (AI calls, voicemail fallback, *97).
+  # When enabled, AI MixMonitor starts ONLY after disclosure is spoken.
+  recording_enabled: false
+  # Delete recordings older than N days (0 disables cleanup)
+  recording_retention_days: 30
+  spool_dir: "/var/spool/asterisk/callrec"
+  outgoing_dir: "/var/spool/asterisk/outgoing"
+  learn_path: "/var/lib/phone-assistant/learned.json"
+  # Optional override directory for prompt templates (empty = use packaged prompts)
+  prompts_dir: ""
