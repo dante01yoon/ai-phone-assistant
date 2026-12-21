@@ -1,4 +1,6 @@
-# AI Phone Assistant
+<p align="center"><img src="docs/assets/icon.png" alt="AI Phone Assistant icon" width="128"></p>
+
+<h1 align="center">AI Phone Assistant</h1>
 
 An open-source, self-hosted, bilingual AI phone assistant you control. It screens forwarded US calls, navigates phone menus (IVR), waits silently on hold (`hold_for_me`), and bridges you into the live conversation when a human is ready.
 
