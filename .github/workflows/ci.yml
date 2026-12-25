@@ -11,11 +11,19 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+    name: check (Python ${{ matrix.python-version }})
+    env:
+      # The Makefile defaults PYTHON to python3.12; setup-python exposes the matrix interpreter as `python`.
+      PYTHON: python
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python-version }}
           cache: pip
           cache-dependency-path: pyproject.toml
       - run: pip install -e ".[dev]"

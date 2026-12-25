@@ -552,3 +552,16 @@ def test_control_api_auth_and_hold_for_me_audio_muted(tmp_path: Path):
             assert (await req("Bearer real-ctl-token-999")) == (200, {"calls": []})
 
     asyncio.run(run())
+
+
+def test_phone_agent_audio_resampling_available_on_python_313():
+    """On Python 3.13 the stdlib audioop module is gone; the agent's resampling must come from audioop-lts."""
+    import phone_assistant.agent as agent_mod
+
+    audioop = agent_mod.audioop
+    pcm_24k = struct.pack("<24h", *([1000] * 24))
+    # 24 kHz -> 8 kHz (used for outbound audio) and 8 kHz -> 16 kHz (used for inbound audio)
+    down, _ = audioop.ratecv(pcm_24k, 2, 1, 24000, 8000, None)
+    up, _ = audioop.ratecv(b"\x00\x01" * 8, 2, 1, 8000, 16000, None)
+    assert len(down) > 0 and len(down) % 2 == 0
+    assert len(up) > 0 and len(up) % 2 == 0
