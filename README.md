@@ -2,7 +2,15 @@
 
 <h1 align="center">AI Phone Assistant</h1>
 
+<p align="center"><a href="https://github.com/dante01yoon/ai-phone-assistant/actions/workflows/ci.yml"><img src="https://github.com/dante01yoon/ai-phone-assistant/actions/workflows/ci.yml/badge.svg" alt="CI status"></a></p>
+
 An open-source, self-hosted, bilingual AI phone assistant you control. It screens forwarded US calls, navigates phone menus (IVR), waits silently on hold (`hold_for_me`), and bridges you into the live conversation when a human is ready.
+
+<p align="center"><a href="https://dante01yoon.github.io/ai-phone-assistant/"><b>Try the UI in your browser</b></a> (scripted call, fictional data, no account)</p>
+
+<p align="center"><img src="docs/assets/hold-for-me.gif" alt="Hold for me in the web UI: the assistant dials, presses 2 for billing, stays silent on hold, tells the person who answers that it is an AI, and connects the owner" width="720"></p>
+
+<p align="center"><sub>Recorded from the real UI running <code>scripts/demo_ui.py</code>. The call is scripted and the 14-minute hold is shortened. The caption bar was added to the recording.</sub></p>
 
 > **Status:** Developer preview (Phase 1, Milestone 1). Supports **one** deployment stack: **single Ubuntu 24.04 LTS host (systemd + Asterisk 20) + Twilio US Elastic SIP Trunking + Google Cloud Vertex AI (Gemini Live)**. Korean is supported as a conversation/prompt language; a Korean SIP trunk is not bundled. **Outbound recording is off/unsupported in this preview.**
 
@@ -16,11 +24,14 @@ An open-source, self-hosted, bilingual AI phone assistant you control. It screen
 | **Dial: hold-for-me or task calls** | **Call detail: summary, action items, transcript** |
 | <img src="docs/assets/screenshots/04-dial.png" alt="Dial form with hold-for-me mode, recipient, task and language"> | <img src="docs/assets/screenshots/03-call-detail.png" alt="Call detail page"> |
 
-Screenshots are the real UI running on fictional demo data. Try it yourself, with no phone line or cloud account:
+Screenshots are the real UI running on fictional demo data. Open the [browser demo](https://dante01yoon.github.io/ai-phone-assistant/), or run the UI on your computer with [uv](https://docs.astral.sh/uv/). Neither needs a phone line or a cloud account:
 
 ```bash
-pip install -e . && PYTHONPATH=src python scripts/demo_ui.py   # open http://127.0.0.1:8790
+git clone https://github.com/dante01yoon/ai-phone-assistant.git && cd ai-phone-assistant
+uv run scripts/demo_ui.py   # open http://127.0.0.1:8790, password: demo
 ```
+
+Without uv, use Python 3.12: `python3.12 -m venv .venv && .venv/bin/pip install PyYAML && .venv/bin/python scripts/demo_ui.py`.
 
 ### Hold for me
 
@@ -65,7 +76,7 @@ VIP and code-word matching runs in Python, outside the model, and the code word 
 
 - [Hosting guide](docs/HOSTING.md): server, ports, Twilio, forwarding, private UI access
 - [Other providers and clouds](docs/PROVIDERS.md): Telnyx/SignalWire, OpenAI Realtime, AWS/Azure/Hetzner
-- [Configuration reference](docs/CONFIG.md) · [Linux install](deploy/systemd/README.md) · [E2E scenarios](docs/E2E_SCENARIOS.md)
+- [Configuration reference](docs/CONFIG.md) · [Linux install](deploy/systemd/README.md) · [E2E scenarios](docs/E2E_SCENARIOS.md) · [Contributing](CONTRIBUTING.md)
 
 ## What It Does
 
@@ -116,7 +127,7 @@ Self-hosting gives you control over your infrastructure and database, **not** lo
    python3.12 -m venv .venv
    source .venv/bin/activate
    pip install -e ".[dev]"
-   make check
+   make check lint
    ```
 2. **Configure (keep real secrets ONLY under `/etc/phone-assistant`, NEVER in the repo checkout):**
    - Copy `config.example.yaml` to `/etc/phone-assistant/config.yaml` (or a local path outside the checkout for dev) and fill in your name, Twilio DID, public IP, and GCP project. See [docs/CONFIG.md](docs/CONFIG.md).
