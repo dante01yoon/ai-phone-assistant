@@ -67,11 +67,10 @@ Keep your own mobile number and turn on **conditional call forwarding** (no answ
 ## 7. Try the UI without any of the above
 
 ```bash
-pip install -e .
-PYTHONPATH=src python scripts/demo_ui.py   # http://127.0.0.1:8790, password printed in the terminal
+uv run scripts/demo_ui.py   # http://127.0.0.1:8790, password: demo
 ```
 
-This runs the real UI with fictional calls and one scripted live call. No phone line or cloud account is needed.
+This runs the real UI with fictional calls and one scripted live call. No phone line or cloud account is needed. The same pages are published as a [browser demo](https://dante01yoon.github.io/ai-phone-assistant/).
 
 ## Operating it
 
