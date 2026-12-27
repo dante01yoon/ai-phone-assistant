@@ -173,3 +173,5 @@ This project is software for personal experimentation and is **not legal advice*
 ## License
 
 [GNU AGPL-3.0](LICENSE). If you run a modified version as a network service, you must offer its source to its users.
+
+If you are evaluating the project, try the browser demo or the local demo UI before setting up a phone line or cloud account. This lets you review the call flow with fictional data first, and check the current telephony and model costs for your region before committing to a deployment.
