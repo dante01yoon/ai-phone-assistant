@@ -48,7 +48,16 @@ input,select{padding:8px 10px;border:1px solid #d5dae3;border-radius:6px}button{
 .b.them{background:#eef0f4;align-self:flex-start}.b.ai{background:#dfe9ff;align-self:flex-end}
 .b.owner{background:#fff1c2;align-self:flex-end;font-size:14px}.b.system{align-self:center;color:#6b7385;font-size:13px}
 .row{display:flex;gap:8px;margin-top:12px}.row input{flex:1}
-.red{background:#c0362c}.green{background:#14833b}"""
+.red{background:#c0362c}.green{background:#14833b}
+@media(max-width:600px){
+ header{flex-wrap:wrap;gap:10px;padding:12px}main{padding:12px}
+ input{max-width:100%;box-sizing:border-box}
+ .calls{display:block}.calls tbody{display:block}.calls tr{display:grid;grid-template-columns:1fr;border-bottom:1px solid #eceff3}
+ .calls tr:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .calls td{display:block;border:0;padding:6px 12px;overflow-wrap:anywhere}
+ .calls td:nth-child(2){display:none}.calls td:first-child{font-size:13px;color:#6b7385;padding-top:12px}
+ .calls td:last-child{padding-bottom:12px}
+}"""
 
 STATE_LABELS = {"dialing": "Dialing", "live": "Live (AI)", "takeover": "Owner took over", "ended": "Ended"}
 SESSION_COOKIE = "phone_session"
@@ -272,7 +281,7 @@ class PhoneUIApp:
             )
         form = f"<form><input name=q value='{html.escape(q)}' placeholder='Search name, transcript, number'> <button>Search</button></form><br>"
         table = (
-            f"<table><tr><th>Time ({html.escape(self.cfg.owner.timezone)})</th><th>Source</th><th>Contact</th><th>Summary</th></tr>"
+            f'<table class="calls"><tr><th>Time ({html.escape(self.cfg.owner.timezone)})</th><th>Source</th><th>Contact</th><th>Summary</th></tr>'
             + "".join(rows)
             + "</table>"
         )
