@@ -331,7 +331,7 @@ async def run_scenarios(base: Path, ast_conf: Path, ports: dict[str, int], cfg: 
         _ast_rx(ast_conf, "channel originate Local/s@test-loop application Wait 2")
         await asyncio.sleep(2.5)
         assert len(seen_uuids) == before, "Forwarding loop guard failed: OWN_DID reached AudioSocket!"
-        print("PASS [1/10] forwarding loop guard")
+        print("PASS [1/12] forwarding loop guard")
 
         # 2. Recording OFF -> reaches AudioSocket AND produces zero .wav files
         before = len(seen_uuids)
@@ -341,7 +341,7 @@ async def run_scenarios(base: Path, ast_conf: Path, ports: dict[str, int], cfg: 
         assert len(seen_uuids) > before, "Recording OFF call never reached AudioSocket!"
         wavs = list((base / "spool" / "callrec").rglob("*.wav"))
         assert not wavs, f"Recording OFF wrote WAV files: {wavs}"
-        print("PASS [2/10] recording OFF reached AudioSocket and produced zero WAV files")
+        print("PASS [2/12] recording OFF reached AudioSocket and produced zero WAV files")
 
         # 3. IVR DTMF observed in order on receiving leg
         mode_ref["mode"] = "ivr"
@@ -356,7 +356,7 @@ async def run_scenarios(base: Path, ast_conf: Path, ports: dict[str, int], cfg: 
         assert "1" in observed and "2" in observed and observed.index("1") < observed.index("2"), (
             f"Receiving leg did not observe 1 then 2 in order: {observed!r}"
         )
-        print(f"PASS [3/10] IVR DTMF observed in order ({observed!r})")
+        print(f"PASS [3/12] IVR DTMF observed in order ({observed!r})")
 
         # 4. Owner accept -> two-leg AMI BridgeEnter confirmed
         mode_ref["mode"] = "owner_accept"
@@ -367,7 +367,7 @@ async def run_scenarios(base: Path, ast_conf: Path, ports: dict[str, int], cfg: 
         assert mode_ref["bridge_result"] and mode_ref["bridge_result"][0] is True, (
             f"Owner accept did not confirm BridgeEnter: {mode_ref['bridge_result']}"
         )
-        print(f"PASS [4/10] owner accept BridgeEnter confirmed ({mode_ref['bridge_result'][1]})")
+        print(f"PASS [4/12] owner accept BridgeEnter confirmed ({mode_ref['bridge_result'][1]})")
 
         # 5. Owner refuse -> BridgeEnter returns False
         mode_ref["mode"] = "owner_refuse"
@@ -378,7 +378,7 @@ async def run_scenarios(base: Path, ast_conf: Path, ports: dict[str, int], cfg: 
         assert mode_ref["bridge_result"] and mode_ref["bridge_result"][0] is False, (
             f"Owner refuse unexpectedly reported bridge success: {mode_ref['bridge_result']}"
         )
-        print("PASS [5/10] owner refuse returns False")
+        print("PASS [5/12] owner refuse returns False")
 
         # 6. Recording ON -> MixMonitor starts AFTER disclosure Playback succeeds
         _render_cfg(base, ports, recording_enabled=True)
@@ -394,7 +394,7 @@ async def run_scenarios(base: Path, ast_conf: Path, ports: dict[str, int], cfg: 
         assert len(seen_uuids) > before, "Recording ON call never reached AudioSocket!"
         rec_wavs = list((base / "spool" / "callrec" / "ai").glob("*.wav"))
         assert len(rec_wavs) >= 1, "Recording ON did not create WAV after disclosure Playback"
-        print(f"PASS [6/10] recording ON created WAV after disclosure ({rec_wavs[0].name})")
+        print(f"PASS [6/12] recording ON created WAV after disclosure ({rec_wavs[0].name})")
 
         # 7. Missing disclosure prompt -> PLAYBACKSTATUS=FAILED -> non-recording fallback, ZERO new WAVs!
         for w in rec_wavs:
@@ -411,7 +411,7 @@ async def run_scenarios(base: Path, ast_conf: Path, ports: dict[str, int], cfg: 
         assert len(seen_uuids) > before, "Missing-disclosure call should still reach AudioSocket without recording!"
         after_wavs = list((base / "spool" / "callrec" / "ai").glob("*.wav"))
         assert not after_wavs, f"Missing disclosure prompt still started MixMonitor: {after_wavs}"
-        print("PASS [7/10] missing disclosure prompt fell back to non-recording (zero WAVs)")
+        print("PASS [7/12] missing disclosure prompt fell back to non-recording (zero WAVs)")
 
         # 8. Concurrent duplicate ring submission -> only ONE ring submitted and bridged cleanly
         _render_cfg(base, ports, recording_enabled=False)
@@ -428,7 +428,7 @@ async def run_scenarios(base: Path, ast_conf: Path, ports: dict[str, int], cfg: 
         r1, r2, bridged = mode_ref["dup_result"]
         assert (r1.get("ring_id") is not None) ^ (r2.get("ring_id") is not None), f"Expected exactly 1 ring_id: {r1}, {r2}"
         assert bridged is True, "Single reserved ring attempt failed to bridge"
-        print("PASS [8/10] concurrent duplicate ring prevented and single attempt bridged")
+        print("PASS [8/12] concurrent duplicate ring prevented and single attempt bridged")
 
         # 9. Missing voicemail disclosure prompt -> Record() skipped -> zero WAVs and zero JSON metadata
         _render_cfg(base, ports, recording_enabled=True)
@@ -441,7 +441,7 @@ async def run_scenarios(base: Path, ast_conf: Path, ports: dict[str, int], cfg: 
         await asyncio.sleep(3.5)
         vm_files = [f for f in (base / "spool" / "callrec").rglob("*") if f.is_file()]
         assert not vm_files, f"Missing voicemail disclosure still recorded files: {vm_files}"
-        print("PASS [9/10] missing voicemail disclosure skipped Record() (zero WAV/JSON files)")
+        print("PASS [9/12] missing voicemail disclosure skipped Record() (zero WAV/JSON files)")
 
         # 10. Recording refused while owner ring is pending, then owner picks up late -> not bridged, both legs end
         from scripts.generate_sounds import generate_all
