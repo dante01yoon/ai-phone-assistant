@@ -12,6 +12,8 @@ requires-python = ">=3.12"
 dependencies = [
     "PyYAML>=6.0,<7",
     "google-genai>=1.0",
+    # Python 3.13 removed the stdlib audioop module used for audio resampling.
+    "audioop-lts; python_version >= \"3.13\"",
 ]
 
 [project.optional-dependencies]
