@@ -25,7 +25,7 @@ import uuid
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, timedelta, tzinfo
 from pathlib import Path
 from typing import Any
 
@@ -204,13 +204,12 @@ def busy_blocks_from_ics(ics_text: str, day: Any, tz: Any) -> list[tuple[str, st
             params, v = m.group(1) or "", m.group(2)
             if len(v) == 8:
                 return datetime.strptime(v, "%Y%m%d").replace(tzinfo=tz)
+            ev_tz: tzinfo = tz
             if v.endswith("Z"):
                 ev_tz = UTC
-            elif "TZID=" in params:
+            elif tzid := re.search(r'TZID="?([^";:]+)', params):
                 from zoneinfo import ZoneInfo
-                ev_tz = ZoneInfo(re.search(r"TZID=([^;:]+)", params).group(1))
-            else:
-                ev_tz = tz
+                ev_tz = ZoneInfo(tzid.group(1))
             return datetime.strptime(v.rstrip("Z"), "%Y%m%dT%H%M%S").replace(tzinfo=ev_tz).astimezone(tz)
 
         s, e = when("DTSTART"), when("DTEND")
@@ -570,7 +569,7 @@ class PhoneAgent:
             location=self.cfg.llm.live_location,
         )
         cfg = types.LiveConnectConfig(
-            response_modalities=["AUDIO"],
+            response_modalities=[types.Modality.AUDIO],
             system_instruction=self._build_system_prompt(call),
             tools=_build_tools(types, self.cfg.owner.timezone, call.mode, call.out_mode),
             input_audio_transcription=types.AudioTranscriptionConfig(),
