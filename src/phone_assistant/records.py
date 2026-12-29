@@ -167,7 +167,8 @@ class SQLiteRecordsStore:
                 row = conn.execute("SELECT id FROM calls WHERE call_uuid = ?", (str(data["call_uuid"]),)).fetchone()
                 if row is not None:
                     return {"saved": True, "id": int(row["id"]), "existing": True}
-            return {"saved": True, "id": int(cur.lastrowid)}
+            assert cur.lastrowid is not None  # set by every successful INSERT
+            return {"saved": True, "id": cur.lastrowid}
 
     def search_calls(
         self,

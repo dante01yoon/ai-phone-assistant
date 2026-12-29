@@ -1,7 +1,7 @@
 PYTHON ?= python3.12
 PYTEST ?= pytest
 
-.PHONY: test check lint compileall install-check
+.PHONY: test check lint typecheck compileall install-check
 
 test:
 	PYTHONPATH=src $(PYTEST) -q
@@ -11,6 +11,9 @@ compileall:
 
 lint:
 	ruff check src tests scripts
+
+typecheck:
+	mypy src
 
 install-check:
 	PYTHONPATH=src $(PYTHON) scripts/install_check.py

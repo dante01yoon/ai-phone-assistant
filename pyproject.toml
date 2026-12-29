@@ -30,8 +30,11 @@ stt-cohere = [
     "numpy>=1.26",
 ]
 dev = [
+    "mypy>=1.18",
     "pytest>=8.0",
+    "pytest-cov>=6.0",
     "ruff>=0.8",
+    "types-PyYAML>=6.0",
 ]
 
 [project.scripts]
@@ -58,3 +61,8 @@ src = ["src", "tests"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
 ignore = ["E501"]
+
+[[tool.mypy.overrides]]
+# Optional extras: the speech-to-text packages are too large to install for a type check.
+module = ["audioop", "faster_whisper", "numpy", "psycopg.*", "transformers"]
+ignore_missing_imports = true

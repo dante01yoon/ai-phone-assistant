@@ -127,7 +127,7 @@ Self-hosting gives you control over your infrastructure and database, **not** lo
    python3.12 -m venv .venv
    source .venv/bin/activate
    pip install -e ".[dev]"
-   make check lint
+   make check lint typecheck
    ```
 2. **Configure (keep real secrets ONLY under `/etc/phone-assistant`, NEVER in the repo checkout):**
    - Copy `config.example.yaml` to `/etc/phone-assistant/config.yaml` (or a local path outside the checkout for dev) and fill in your name, Twilio DID, public IP, and GCP project. See [docs/CONFIG.md](docs/CONFIG.md).

@@ -8,12 +8,14 @@ import asyncio
 import json
 import struct
 from contextlib import asynccontextmanager
+from datetime import date
 from pathlib import Path
 from types import SimpleNamespace
+from zoneinfo import ZoneInfo
 
 import pytest
 
-from phone_assistant.agent import KIND_HANGUP, KIND_UUID, Call, PhoneAgent, frame
+from phone_assistant.agent import KIND_HANGUP, KIND_UUID, Call, PhoneAgent, busy_blocks_from_ics, frame
 from phone_assistant.config import load_config
 from phone_assistant.pbx import AMIClient, DTMFResult
 from phone_assistant.records import SQLiteRecordsStore
@@ -565,3 +567,10 @@ def test_phone_agent_audio_resampling_available_on_python_313():
     up, _ = audioop.ratecv(b"\x00\x01" * 8, 2, 1, 8000, 16000, None)
     assert len(down) > 0 and len(down) % 2 == 0
     assert len(up) > 0 and len(up) % 2 == 0
+
+
+def test_calendar_accepts_quoted_and_plain_timezone_ids():
+    ics = "BEGIN:VEVENT\nDTSTART;TZID={0}:20270104T090000\nDTEND;TZID={0}:20270104T100000\nEND:VEVENT\n"
+    day, tz = date(2027, 1, 4), ZoneInfo("America/New_York")
+    for tzid in ("America/Los_Angeles", '"America/Los_Angeles"'):
+        assert busy_blocks_from_ics(ics.format(tzid), day, tz) == [("12:00", "13:00")]

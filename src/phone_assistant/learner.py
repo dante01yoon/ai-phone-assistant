@@ -120,6 +120,8 @@ class Learner:
                 temperature=0.2,
             ),
         )
+        if not resp.text:
+            raise RuntimeError("the learner model returned an empty response")
         return json.loads(resp.text)
 
     def learn(

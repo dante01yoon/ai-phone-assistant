@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import os
+import uuid
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -10,7 +12,7 @@ import pytest
 
 from phone_assistant.config import load_config
 from phone_assistant.learner import Learner
-from phone_assistant.records import SQLiteRecordsStore
+from phone_assistant.records import PostgresRecordsStore, RecordsStore, SQLiteRecordsStore
 from phone_assistant.worker import process_voicemail, resolve_spool_wav
 
 
@@ -33,8 +35,26 @@ storage:
     return load_config(cfg_file, env={})
 
 
-def test_records_crud_idempotency_and_explicit_recording_association(tmp_path: Path):
-    store = SQLiteRecordsStore(tmp_path / "calls.db")
+@pytest.fixture(params=["sqlite", "postgres"])
+def store(request: pytest.FixtureRequest, tmp_path: Path):
+    if request.param == "sqlite":
+        yield SQLiteRecordsStore(tmp_path / "calls.db")
+        return
+    url = os.environ.get("TEST_DATABASE_URL")
+    if not url:
+        pytest.skip("TEST_DATABASE_URL is not set")
+    import psycopg
+
+    schema = f"phone_test_{uuid.uuid4().hex}"  # never touches existing tables
+    with psycopg.connect(url, autocommit=True) as conn:
+        conn.execute(f"CREATE SCHEMA {schema}")
+        try:
+            yield PostgresRecordsStore(f"{url}?options=-csearch_path%3D{schema},public")
+        finally:
+            conn.execute(f"DROP SCHEMA {schema} CASCADE")
+
+
+def test_records_crud_idempotency_and_explicit_recording_association(store: RecordsStore):
     t0 = "2026-12-19T12:00:00+00:00"
 
     r1 = store.save_call(
@@ -87,6 +107,10 @@ def test_records_crud_idempotency_and_explicit_recording_association(tmp_path: P
         },
     )
     assert len(store.search_calls(query="confirmed")["calls"]) == 1
+
+    first = store.search_since_cursor(limit=1)[0]
+    rest = store.search_since_cursor(after_created_at=first["created_at"], after_id=first["id"])
+    assert [first["id"], *(r["id"] for r in rest)] == [r1["id"], r2["id"]]
 
     assert store.delete_call(r2["id"]) == {"deleted": True, "id": r2["id"]}
     with pytest.raises(KeyError):
