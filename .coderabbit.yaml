@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+reviews:
+  profile: quiet
+  slop_detection:
+    label: low-quality
+  path_instructions:
+    - path: "**"
+      instructions: >-
+        Flag real phone numbers, names, transcripts, hostnames or keys. Examples must use fictional names and
+        555-01xx numbers.
+    - path: "src/**"
+      instructions: >-
+        This code places and answers real phone calls. Flag any change that weakens AI disclosure, emergency and
+        N11 number blocking, recording only after a played disclosure, the daily outbound cap, or control API
+        authentication. Flag new behavior without a test and new dependencies without a clear need.

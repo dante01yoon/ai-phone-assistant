@@ -4,16 +4,22 @@ Bug reports, documentation fixes and small pull requests are welcome. Please ope
 
 ## Set up
 
-You need Python 3.12. No phone line or cloud account is required for the tests or the demo.
+You need Python 3.12 or 3.13. No phone line or cloud account is required for the tests or the demo.
 
 ```bash
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
-make check lint
+make check lint typecheck
 python scripts/demo_ui.py   # http://127.0.0.1:8790, password: demo
 ```
 
-On Ubuntu 24.04 with Asterisk 20 installed, `bash scripts/e2e_asterisk.sh` runs the dialplan scenarios on private loopback ports. CI runs it on every pull request.
+On Ubuntu 24.04 with Asterisk 20 installed, `bash scripts/e2e_asterisk.sh` runs the dialplan scenarios on private loopback ports.
+
+The PostgreSQL record test is skipped unless `TEST_DATABASE_URL` points to a server. It works in a temporary schema and removes it afterwards.
+
+## What CI checks
+
+Every pull request runs lint, type checks, the tests on Python 3.12 and 3.13 with PostgreSQL, the Asterisk scenarios, and security scans of the code, workflows and new dependencies. `ci-ok` passes only when every job in the CI workflow passes.
 
 ## Rules for changes
 
